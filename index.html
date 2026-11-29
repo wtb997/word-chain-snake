@@ -1,0 +1,2877 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>語詞接龍貪吃蛇 | Word Chain Snake</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #0b1020;
+      --bg-panel: #131b31;
+      --bg-panel-soft: #1a2440;
+      --border-subtle: rgba(148, 163, 184, 0.2);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-emerald: #10b981;
+      --accent-emerald-glow: rgba(16, 185, 129, 0.35);
+      --accent-gold: #fbbf24;
+      --accent-gold-bg: rgba(251, 191, 36, 0.16);
+      --accent-danger: #f43f5e;
+      --accent-cyan: #38bdf8;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --shadow-card: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      min-height: 100%;
+      background: radial-gradient(circle at 20% 10%, #172554 0%, #0b1020 55%, #060913 100%);
+      color: var(--text-main);
+      font-family: 'Noto Sans TC', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      touch-action: manipulation;
+    }
+
+    .app-shell {
+      min-height: 100vh;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 10px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* 頂部 HUD 與題目橫幅 */
+    .top-hud {
+      background: rgba(19, 27, 49, 0.9);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 10px 14px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .hud-stats-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: 0.03em;
+    }
+
+    .brand-icon {
+      font-size: 1.3rem;
+    }
+
+    .player-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #a5f3fc;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 2px 9px;
+      border-radius: 999px;
+      max-width: 140px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .stats-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      background: var(--bg-panel-soft);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 3px 10px;
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+    }
+
+    .stat-label {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+    }
+
+    .stat-value {
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-value.time {
+      color: #a7f3d0;
+    }
+
+    .stat-value.combo {
+      color: var(--accent-cyan);
+    }
+
+    .stat-value.best {
+      color: var(--accent-gold);
+    }
+
+    .lives-pill {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      background: var(--bg-panel-soft);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      min-height: 28px;
+    }
+
+    .heart {
+      font-size: 0.95rem;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .heart.lost {
+      opacity: 0.24;
+      filter: grayscale(1);
+      transform: scale(0.85);
+    }
+
+    .hud-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-panel-soft);
+      color: var(--text-main);
+      font-size: 1rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: #253358;
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .icon-btn.active {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: rgba(56, 189, 248, 0.6);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* 題目區 */
+    .prompt-banner {
+      background: linear-gradient(135deg, rgba(30, 41, 75, 0.92), rgba(15, 23, 42, 0.95));
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      border-radius: var(--radius-md);
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .prompt-main {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .prompt-tag {
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent-cyan);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.05em;
+    }
+
+    .prompt-word {
+      display: inline-flex;
+      align-items: center;
+      font-size: 1.7rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      line-height: 1.1;
+      transition: transform 0.2s ease;
+    }
+
+    .prompt-word.bump {
+      transform: scale(1.1);
+    }
+
+    .prompt-prefix {
+      color: #e2e8f0;
+    }
+
+    .prompt-target {
+      color: var(--accent-gold);
+      background: var(--accent-gold-bg);
+      border: 1.5px solid rgba(251, 191, 36, 0.65);
+      border-radius: 8px;
+      padding: 1px 7px;
+      margin-left: 3px;
+      box-shadow: 0 0 16px rgba(251, 191, 36, 0.25);
+    }
+
+    .prompt-hint {
+      font-size: 0.92rem;
+      color: #cbd5e1;
+    }
+
+    .prompt-hint strong {
+      color: var(--accent-gold);
+      font-size: 1.05rem;
+      margin: 0 2px;
+    }
+
+    .sub-hint {
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+
+    .chain-trail-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow: hidden;
+      border-top: 1px dashed rgba(148, 163, 184, 0.2);
+      padding-top: 5px;
+    }
+
+    .chain-trail-label {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .chain-trail {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .chain-trail::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chain-chip {
+      font-size: 0.78rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      color: #cbd5e1;
+      white-space: nowrap;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .chain-chip.current {
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.4);
+      font-weight: 700;
+    }
+
+    .chain-arrow {
+      color: var(--text-muted);
+      font-size: 0.75rem;
+    }
+
+    /* 遊戲畫布舞台 */
+    .board-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .canvas-frame {
+      position: relative;
+      width: 100%;
+      max-width: 860px;
+      aspect-ratio: 880 / 560;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 2px solid rgba(148, 163, 184, 0.24);
+      background: #0d1426;
+      box-shadow: var(--shadow-card);
+      touch-action: none;
+    }
+
+    .canvas-frame.shake {
+      animation: boardShake 0.32s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+    }
+
+    @keyframes boardShake {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      20% { transform: translate3d(-7px, 2px, 0); }
+      40% { transform: translate3d(7px, -2px, 0); }
+      60% { transform: translate3d(-5px, -1px, 0); }
+      80% { transform: translate3d(5px, 1px, 0); }
+    }
+
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* 即時回饋吐司 */
+    .toast-banner {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 5;
+      max-width: 92%;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    }
+
+    .toast-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast-banner.good {
+      background: rgba(16, 185, 129, 0.94);
+      color: #052e16;
+      border: 1px solid #6ee7b7;
+    }
+
+    .toast-banner.bad {
+      background: rgba(244, 63, 94, 0.94);
+      color: #fff1f2;
+      border: 1px solid #fda4af;
+    }
+
+    /* 彈窗覆蓋層 */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(6, 10, 22, 0.82);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 10;
+      transition: opacity 0.2s ease;
+    }
+
+    .overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 520px;
+      background: linear-gradient(160deg, #16203a, #0f172a);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 20px;
+      padding: 18px 20px 16px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+      max-height: 100%;
+      overflow-y: auto;
+    }
+
+    .modal-card.compact {
+      max-width: 360px;
+    }
+
+    .modal-badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 3px 11px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .modal-badge.danger {
+      color: #fda4af;
+      background: rgba(244, 63, 94, 0.16);
+      border-color: rgba(244, 63, 94, 0.4);
+    }
+
+    .modal-card h1 {
+      font-size: 1.55rem;
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+
+    .modal-card h2 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .modal-desc {
+      font-size: 0.88rem;
+      line-height: 1.5;
+      color: #cbd5e1;
+      margin-bottom: 10px;
+    }
+
+    .modal-desc strong {
+      color: var(--accent-gold);
+    }
+
+    /* 玩家名稱輸入區 */
+    .player-input-box {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 12px;
+      padding: 9px 12px;
+      text-align: left;
+      margin-bottom: 10px;
+    }
+
+    .input-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #7dd3fc;
+      margin-bottom: 5px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    #playerNameInput {
+      flex: 1;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1.5px solid rgba(148, 163, 184, 0.3);
+      border-radius: 9px;
+      padding: 8px 11px;
+      color: var(--text-main);
+      font-size: 0.96rem;
+      font-weight: 700;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    #playerNameInput:focus {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+    }
+
+    #playerNameInput.invalid {
+      border-color: var(--accent-danger);
+      box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.22);
+    }
+
+    .clear-name-btn {
+      width: 34px;
+      height: 36px;
+      border-radius: 9px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    .clear-name-btn:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .input-error {
+      margin-top: 5px;
+      font-size: 0.78rem;
+      color: #fda4af;
+      font-weight: 700;
+    }
+
+    .input-error.hidden {
+      display: none;
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .setting-group {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 7px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .setting-title {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .segmented {
+      display: flex;
+      gap: 4px;
+    }
+
+    .seg-btn {
+      flex: 1;
+      border: 1px solid transparent;
+      background: rgba(255, 255, 255, 0.05);
+      color: #cbd5e1;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 6px 3px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .seg-btn.active {
+      background: rgba(56, 189, 248, 0.22);
+      color: #7dd3fc;
+      border-color: rgba(56, 189, 248, 0.55);
+    }
+
+    .rules-summary {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      border-radius: 12px;
+      padding: 8px 10px;
+      text-align: left;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 12px;
+    }
+
+    .rules-summary > div {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .dot.good { background: var(--accent-emerald); }
+    .dot.bad { background: var(--accent-danger); }
+    .dot.wall { background: var(--accent-gold); }
+
+    .primary-btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-size: 0.98rem;
+      font-weight: 800;
+      font-family: inherit;
+      color: #052e16;
+      background: linear-gradient(135deg, #34d399, #10b981);
+      box-shadow: 0 8px 24px var(--accent-emerald-glow);
+      cursor: pointer;
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+
+    .primary-btn:hover {
+      filter: brightness(1.06);
+    }
+
+    .primary-btn:active {
+      transform: scale(0.98);
+    }
+
+    .secondary-btn {
+      width: 100%;
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      font-family: inherit;
+      color: #e2e8f0;
+      background: rgba(255, 255, 255, 0.06);
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .secondary-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* 結算統計 */
+    .saved-notice {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #a7f3d0;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+      margin-bottom: 10px;
+      line-height: 1.45;
+    }
+
+    .summary-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .summary-box {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 7px 5px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .summary-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .summary-num {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: var(--accent-gold);
+    }
+
+    .summary-num.time {
+      color: #6ee7b7;
+    }
+
+    .full-chain-box {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 8px 10px;
+      margin-bottom: 12px;
+      text-align: left;
+    }
+
+    .full-chain-title {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      font-weight: 700;
+    }
+
+    .full-chain-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      max-height: 70px;
+      overflow-y: auto;
+      font-size: 0.8rem;
+      color: #e2e8f0;
+    }
+
+    /* 排行榜樣式 */
+    .start-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .lb-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+    }
+
+    .lb-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 8px 0;
+    }
+
+    .lb-source-badge {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #93c5fd;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .lb-refresh-btn {
+      width: auto;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      border-radius: 9px;
+    }
+
+    .lb-table-wrap {
+      max-height: 260px;
+      overflow-y: auto;
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.8);
+      text-align: left;
+    }
+
+    .lb-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    .lb-table th,
+    .lb-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    .lb-table th {
+      position: sticky;
+      top: 0;
+      background: #172038;
+      color: #93c5fd;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .lb-rank {
+      font-weight: 800;
+      width: 56px;
+      text-align: center;
+    }
+
+    .lb-score {
+      font-weight: 900;
+      color: var(--accent-gold);
+    }
+
+    .lb-empty {
+      padding: 26px 14px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+    }
+
+    .lb-empty.hidden {
+      display: none;
+    }
+
+    /* 載具螢幕方向鍵 */
+    .touch-controls {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .touch-controls.visible {
+      display: flex;
+    }
+
+    .dpad-mid {
+      display: flex;
+      gap: 10px;
+    }
+
+    .dpad-btn {
+      width: 68px;
+      height: 54px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(148, 163, 184, 0.35);
+      background: linear-gradient(160deg, #1e293b, #0f172a);
+      color: var(--text-main);
+      font-size: 1.25rem;
+      cursor: pointer;
+      user-select: none;
+      touch-action: manipulation;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    .dpad-btn:active {
+      background: #253358;
+      border-color: var(--accent-cyan);
+      transform: scale(0.94);
+    }
+
+    @media (min-width: 920px) {
+      .board-stage.with-dpad {
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+      }
+
+      .board-stage.with-dpad .canvas-frame {
+        max-width: 820px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .app-shell {
+        padding: 8px 8px 12px;
+        gap: 8px;
+      }
+
+      .prompt-word {
+        font-size: 1.45rem;
+      }
+
+      .settings-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .summary-stats {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .modal-card {
+        padding: 14px 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 頂部狀態與題目區 -->
+    <header class="top-hud">
+      <div class="hud-stats-row">
+        <div class="brand-badge">
+          <span class="brand-icon" aria-hidden="true">🐍</span>
+          <span class="brand-title">語詞接龍貪吃蛇</span>
+          <span class="player-badge" id="playerBadge" title="目前玩家">未登入</span>
+        </div>
+
+        <div class="stats-group">
+          <div class="stat-pill" title="目前分數">
+            <span class="stat-label">總分</span>
+            <span class="stat-value" id="scoreValue">0</span>
+          </div>
+          <div class="stat-pill" title="已遊玩時間">
+            <span class="stat-label">時間</span>
+            <span class="stat-value time" id="timeValue">00:00</span>
+          </div>
+          <div class="stat-pill" title="連續答對">
+            <span class="stat-label">連擊</span>
+            <span class="stat-value combo" id="comboValue">0</span>
+          </div>
+          <div class="stat-pill" title="接龍詞數">
+            <span class="stat-label">詞數</span>
+            <span class="stat-value" id="chainCountValue">1</span>
+          </div>
+          <div class="stat-pill" title="個人最高分">
+            <span class="stat-label">最高</span>
+            <span class="stat-value best" id="bestScoreValue">0</span>
+          </div>
+          <div class="lives-pill" id="livesDisplay" aria-label="剩餘生命"></div>
+        </div>
+
+        <div class="hud-actions">
+          <button class="icon-btn" id="leaderboardBtn" type="button" title="排行榜" aria-label="排行榜">🏆</button>
+          <button class="icon-btn" id="dpadToggleBtn" type="button" title="顯示 / 隱藏螢幕方向鍵" aria-label="切換螢幕方向鍵">🎮</button>
+          <button class="icon-btn" id="soundToggleBtn" type="button" title="切換音效" aria-label="切換音效">🔊</button>
+          <button class="icon-btn" id="pauseBtn" type="button" title="暫停 / 繼續 (Space)" aria-label="暫停或繼續">⏸️</button>
+        </div>
+      </div>
+
+      <!-- 核心題目展示區 -->
+      <div class="prompt-banner">
+        <div class="prompt-main">
+          <span class="prompt-tag">目前題目</span>
+          <div class="prompt-word" id="promptWordBox" aria-live="polite">
+            <span class="prompt-prefix" id="promptPrefix">準備</span><span class="prompt-target" id="promptTarget">中</span>
+          </div>
+          <div class="prompt-hint">
+            請吃「<strong id="targetCharHint">中</strong>」字開頭的語詞
+            <span class="sub-hint">（場上 5 詞中：2 個可接、3 個陷阱）</span>
+          </div>
+        </div>
+
+        <!-- 近期接龍軌跡 -->
+        <div class="chain-trail-wrap" aria-label="接龍紀錄">
+          <span class="chain-trail-label">接龍軌跡：</span>
+          <div class="chain-trail" id="chainTrail"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 遊戲畫布與載具操作區 -->
+    <main class="board-stage" id="boardStage">
+      <div class="canvas-frame">
+        <canvas id="gameCanvas" width="880" height="560"></canvas>
+
+        <!-- 即時回饋浮動訊息 -->
+        <div class="toast-banner" id="toastBanner" role="status" aria-live="polite"></div>
+
+        <!-- 開始畫面覆蓋層 -->
+        <div class="overlay" id="startOverlay">
+          <div class="modal-card">
+            <div class="modal-badge">繁體中文益智街機</div>
+            <h1>語詞接龍貪吃蛇</h1>
+            <p class="modal-desc">
+              觀察最上方的<strong>題目語詞</strong>，找出<strong>尾字</strong>。<br />
+              場上每次出現 <strong>5 個語詞</strong>：<strong>2 個可接龍</strong>、<strong>3 個陷阱</strong>！
+            </p>
+
+            <!-- 玩家名稱輸入區 -->
+            <div class="player-input-box">
+              <label class="input-label" for="playerNameInput">玩家名稱（姓名或班級座號）</label>
+              <div class="input-row">
+                <input
+                  id="playerNameInput"
+                  type="text"
+                  maxlength="24"
+                  placeholder="例如：王小明 或 302-15"
+                  autocomplete="off"
+                />
+                <button type="button" class="clear-name-btn" id="clearNameBtn" title="清除名稱" aria-label="清除名稱">✕</button>
+              </div>
+              <div class="input-error hidden" id="nameErrorText">請先輸入玩家名稱再開始遊戲喔！</div>
+            </div>
+
+            <div class="settings-grid">
+              <div class="setting-group speed-group">
+                <span class="setting-title">移動速度</span>
+                <div class="segmented" id="speedSelector">
+                  <button type="button" class="seg-btn active" data-speed="verySlow">超慢(入門)</button>
+                  <button type="button" class="seg-btn" data-speed="slow">慢速</button>
+                  <button type="button" class="seg-btn" data-speed="normal">標準</button>
+                  <button type="button" class="seg-btn" data-speed="fast">高速</button>
+                </div>
+              </div>
+
+              <div class="setting-group">
+                <span class="setting-title">遊戲模式</span>
+                <div class="segmented" id="modeSelector">
+                  <button type="button" class="seg-btn active" data-mode="standard">3 顆愛心</button>
+                  <button type="button" class="seg-btn" data-mode="hardcore">一擊必殺</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="rules-summary">
+              <div><span class="dot good"></span>吃到正確接龍語詞：+100 分（含連擊加成）、蛇身變長、題目更新</div>
+              <div><span class="dot bad"></span>吃到陷阱語詞：扣除 1 顆愛心（一擊必殺模式直接結束）、重置連擊</div>
+              <div><span class="dot wall"></span>支援觸控滑動、螢幕方向鍵及鍵盤方向鍵 / WASD</div>
+            </div>
+
+            <div class="start-actions">
+              <button class="primary-btn" id="startBtn" type="button">開始遊戲</button>
+              <button class="secondary-btn" id="startLeaderboardBtn" type="button">🏆 查看排行榜</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 暫停覆蓋層 -->
+        <div class="overlay hidden" id="pauseOverlay">
+          <div class="modal-card compact">
+            <h2>遊戲暫停</h2>
+            <p class="modal-desc">目前題目：<strong id="pausePromptText">-</strong></p>
+            <div class="modal-actions">
+              <button class="primary-btn" id="resumeBtn" type="button">繼續遊戲</button>
+              <button class="secondary-btn" id="restartFromPauseBtn" type="button">重新開始</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 結束覆蓋層 -->
+        <div class="overlay hidden" id="gameOverOverlay">
+          <div class="modal-card">
+            <div class="modal-badge danger" id="gameOverReasonBadge">遊戲結束</div>
+            <h2 id="gameOverTitle">挑戰結束！</h2>
+            <p class="modal-desc" id="gameOverReasonText"></p>
+
+            <div class="saved-notice" id="savedRecordNotice">
+              ✅ 已記錄「<strong id="savedPlayerName">-</strong>」的成績
+            </div>
+
+            <div class="summary-stats">
+              <div class="summary-box">
+                <span class="summary-label">總分</span>
+                <strong class="summary-num" id="finalScore">0</strong>
+              </div>
+              <div class="summary-box">
+                <span class="summary-label">總時間</span>
+                <strong class="summary-num time" id="finalTime">00:00</strong>
+              </div>
+              <div class="summary-box">
+                <span class="summary-label">接龍詞數</span>
+                <strong class="summary-num" id="finalChainCount">0</strong>
+              </div>
+              <div class="summary-box">
+                <span class="summary-label">最高連擊</span>
+                <strong class="summary-num" id="finalMaxCombo">0</strong>
+              </div>
+            </div>
+
+            <div class="full-chain-box">
+              <div class="full-chain-title">本次接過的語詞</div>
+              <div class="full-chain-list" id="finalChainList"></div>
+            </div>
+
+            <div class="modal-actions">
+              <button class="primary-btn" id="restartBtn" type="button">同位再玩一局</button>
+              <button class="secondary-btn" id="switchPlayerBtn" type="button">換下一位同學</button>
+            </div>
+            <button class="secondary-btn" id="overLeaderboardBtn" type="button" style="margin-top:8px;">🏆 查看排行榜</button>
+          </div>
+        </div>
+
+        <!-- 隱私遮罩排行榜覆蓋層 -->
+        <div class="overlay hidden" id="leaderboardOverlay">
+          <div class="modal-card">
+            <div class="lb-header">
+              <div>
+                <div class="modal-badge">姓名已遮罩保護・前 10 名</div>
+                <h2>🏆 英雄排行榜</h2>
+              </div>
+              <button type="button" class="icon-btn" id="closeLeaderboardBtn" title="關閉" aria-label="關閉排行榜">✕</button>
+            </div>
+
+            <div class="lb-toolbar">
+              <span class="lb-source-badge" id="leaderboardSourceBadge">載入中…</span>
+              <button type="button" class="secondary-btn lb-refresh-btn" id="refreshLeaderboardBtn">🔄 重新整理</button>
+            </div>
+
+            <div class="lb-table-wrap">
+              <table class="lb-table">
+                <thead>
+                  <tr>
+                    <th class="lb-rank">名次</th>
+                    <th>玩家</th>
+                    <th>總分</th>
+                    <th>時間</th>
+                  </tr>
+                </thead>
+                <tbody id="leaderboardTableBody"></tbody>
+              </table>
+              <div class="lb-empty hidden" id="leaderboardEmptyHint">
+                目前還沒有排行榜紀錄，快來挑戰搶下第一名吧！
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 平板 / Chromebook 螢幕虛擬方向鍵 -->
+      <div class="touch-controls" id="touchControls" aria-label="螢幕方向鍵">
+        <button class="dpad-btn up" data-dir="UP" type="button" aria-label="向上">▲</button>
+        <div class="dpad-mid">
+          <button class="dpad-btn left" data-dir="LEFT" type="button" aria-label="向左">◀</button>
+          <button class="dpad-btn down" data-dir="DOWN" type="button" aria-label="向下">▼</button>
+          <button class="dpad-btn right" data-dir="RIGHT" type="button" aria-label="向右">▶</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    /**
+     * 第一部分：繁體中文語詞庫與無死路接龍演算法
+     */
+    const WordChainDict = (function () {
+      'use strict';
+
+      const RAW_WORDS = [
+        '天空', '天氣', '天才', '天然', '天堂', '天使', '天真', '天地', '天際', '明天', '白天', '春天', '夏天', '秋天', '冬天', '藍天', '雨天',
+        '地球', '地圖', '地方', '地板', '地址', '地下', '地帶', '地位', '草地', '場地', '雪地', '園地', '本地', '綠地', '落地', '平地', '田地', '內地', '外地', '工地',
+        '人生', '人才', '人民', '人類', '人口', '人心', '人情', '人物', '大人', '老人', '雪人', '家人', '行人', '情人', '親人', '女人', '男人', '工人', '友人', '美人', '好人', '故人', '古人', '新人', '國人', '前人', '愛人', '成人', '雙人', '線人',
+        '空氣', '空間', '空白', '空軍', '星空', '夜空', '太空', '高空', '落空',
+        '氣球', '氣候', '氣味', '氣質', '氣氛', '生氣', '力氣', '勇氣', '和氣', '語氣', '香氣', '福氣', '暖氣', '名氣', '出氣', '火氣', '神氣', '景氣',
+        '球拍', '球場', '球員', '球迷', '球鞋', '足球', '皮球', '月球', '星球', '桌球', '雪球', '彩球', '球衣',
+        '場合', '場面', '場所', '會場', '機場', '廣場', '市場', '場邊', '場內', '場外', '劇場', '終場',
+        '圖畫', '圖案', '圖書', '圖片', '圖表', '藍圖', '圖章',
+        '書本', '書包', '書店', '書桌', '書法', '書房', '書信', '書香', '書皮', '書名', '書畫', '書架', '情書', '讀書', '念書', '草書', '家書', '古書', '新書', '溫書', '板書',
+        '本來', '本領', '本質', '本文', '原本', '課本', '成本', '讀本', '劇本',
+        '領導', '領域', '領土', '領帶', '領口', '領袖', '帶領', '衣領',
+        '導師', '導演', '導遊', '指導', '導讀',
+        '師父', '師傅', '師生', '師長', '老師', '廚師', '畫師', '法師', '師兄', '師姐', '師大',
+        '生活', '生命', '生日', '生物', '生產', '生機', '生長', '學生', '花生', '女生', '生意', '生字', '生火', '生水', '新生', '終生', '接生',
+        '活動', '活力', '活潑', '活躍', '快活', '活水', '活魚', '活字',
+        '動物', '動作', '動力', '動靜', '動人', '動畫', '行動', '感動', '舞動', '動聽', '動心', '動手', '帶動',
+        '物品', '物質', '物理', '物價', '植物', '食物', '禮物', '物主', '物流', '物色', '寶物', '實物', '景物',
+        '理想', '理論', '理解', '理由', '理智', '道理', '地理', '管理', '理念', '理財', '明理', '情理', '事理', '真理', '數理',
+        '想法', '想像', '想念', '夢想', '思想', '感想', '想家', '想頭', '奇想',
+        '方法', '法律', '法寶', '法則', '法師', '法國', '書法', '辦法', '戲法', '語法',
+        '寶石', '寶貝', '寶藏', '寶貴', '國寶', '珠寶', '寶島', '寶庫',
+        '石頭', '石像', '石油', '石階', '鑽石', '化石', '石門', '石橋', '石板',
+        '頭髮', '頭腦', '頭頂', '頭目', '木頭', '源頭', '點頭', '帶頭', '光頭', '線頭', '話頭', '車頭', '樹頭', '湯頭', '橋頭', '片頭', '念頭',
+        '腦袋', '腦海', '腦力', '電腦', '大腦',
+        '海洋', '海風', '海岸', '海浪', '海邊', '海鮮', '海帶', '大海', '人海', '雲海', '花海', '星海', '北海', '南海', '東海', '海島', '海報', '海龜', '海鳥', '海魚', '海水',
+        '風景', '風雨', '風箏', '風扇', '風車', '風格', '春風', '微風', '涼風', '暖風', '風水', '風雲', '風雪', '風聲', '風波', '風光', '風向', '北風', '南風', '東風', '西風', '大風', '清風', '秋風', '和風', '作風', '校風', '文風', '曲風', '台風', '山風', '夏風', '冬風', '夜風', '晨風', '頂風',
+        '景色', '景點', '景觀', '前景', '夜景', '景氣', '景物', '光景', '雪景', '美景', '實景', '遠景',
+        '色彩', '色筆', '色素', '顏色', '白色', '綠色', '紅色', '黃色', '金色', '銀色', '藍色', '黑色', '出色', '底色', '春色', '秋色', '夜色', '月色', '水色', '花色', '音色', '面色', '亮色', '暖色', '純色', '物色',
+        '彩虹', '彩筆', '彩色', '彩霞', '水彩', '精彩', '光彩', '雲彩',
+        '筆記', '筆畫', '筆尖', '畫筆', '彩筆', '色筆', '筆試', '筆名', '筆電', '筆直', '文筆',
+        '記憶', '記者', '記事', '記錄', '日記', '記號', '記名', '記分', '遊記',
+        '畫家', '畫展', '畫面', '名畫', '油畫', '圖畫', '筆畫', '動畫', '國畫', '古畫', '字畫', '畫作', '畫師', '畫報', '畫室', '畫框', '彩畫', '作畫', '書畫',
+        '家庭', '家鄉', '家人', '家長', '作家', '專家', '大家', '國家', '回家', '家園', '家事', '家門', '家常', '家書', '行家', '想家', '老家', '安家', '舊家',
+        '國王', '國旗', '國語', '國歌', '外國', '祖國', '王國', '法國', '出國', '愛國', '國畫', '國學', '國力', '國人',
+        '王子', '王牌', '王冠', '女王', '王位', '王宮', '王朝',
+        '牌子', '招牌', '名牌', '站牌', '牌照', '牌位', '牌面', '牌樓', '車牌', '品牌',
+        '名字', '名言', '名單', '名詞', '姓名', '有名', '簽名', '名人', '名氣', '名聲', '名山', '名品', '書名', '筆名', '記名', '品名', '店名', '出名', '點名', '美名', '學名',
+        '字典', '字母', '字條', '字體', '文字', '寫字', '漢字', '字畫', '字謎', '字面', '字音', '生字', '單字', '活字', '題字',
+        '文學', '文化', '文明', '作文', '英文', '中文', '本文', '文具', '文藝', '文章', '文風', '文筆',
+        '明天', '明白', '明亮', '明星', '發明', '黎明', '說明', '明月', '明理', '明燈', '明年', '高明', '神明', '清明', '光明', '簡明', '分明',
+        '星光', '星期', '衛星', '火星', '流星', '星星', '星海', '星夜', '水星', '新星', '晨星', '歌星',
+        '光明', '光線', '光陰', '光榮', '陽光', '燈光', '月光', '時光', '晨光', '淚光', '極光', '亮光', '光頭', '光景', '光彩', '光波', '火光', '發光', '日光', '夜光', '風光', '眼光', '流光', '珠光',
+        '陽光', '陽台', '陽春', '太陽', '夕陽', '朝陽', '向陽', '冬陽', '暖陽',
+        '春風', '春節', '春雨', '青春', '早春', '春色', '春花', '春遊', '春夢', '陽春', '新春',
+        '夏日', '夏季', '夏夜', '夏風', '夏裝',
+        '秋風', '秋葉', '中秋', '深秋', '秋色', '秋雨', '秋水', '秋月',
+        '冬瓜', '冬季', '冬眠', '冬陽', '冬雨', '冬風', '冬衣',
+        '夜晚', '夜市', '深夜', '黑夜', '午夜', '夜色', '夜雨', '夜風', '夜光', '夜車', '夏夜', '星夜', '雨夜', '月夜', '日夜', '連夜',
+        '黑夜', '黑板', '黑白', '黑暗', '漆黑', '烏黑', '黑心', '黑雲', '黑魚', '黑茶',
+        '白天', '白雲', '白紙', '雪白', '白雪', '白水', '白魚', '白晝', '白菜', '清白', '純白', '空白',
+        '雲朵', '雲彩', '雲端', '烏雲', '風雲', '雲海', '雲雨', '雲山',
+        '雨水', '雨傘', '雨滴', '雨衣', '大雨', '雷雨', '雨夜', '雨花', '雨季', '風雨',
+        '雪花', '雪白', '雪人', '雪地', '雪山', '雪球', '雪景', '雪水', '飛雪', '風雪',
+        '花朵', '花園', '花草', '花瓣', '花瓶', '花茶', '花束', '花木', '火花', '浪花', '花生', '花香', '花色', '花店', '花海', '花燈', '花車', '紅花', '鮮花', '野花', '奇花', '校花', '開花', '落花', '雨花', '紙花', '水花', '春花',
+        '草地', '草莓', '草原', '草稿', '青草', '小草', '草木', '草書', '草帽', '草魚', '野草', '水草', '花草',
+        '原本', '原因', '原來', '原則', '原始', '高原', '平原',
+        '水果', '水平', '水庫', '水滴', '水源', '香水', '開水', '海水', '口水', '淚水', '流水', '戲水', '水電', '水車', '水手', '水星', '水波', '水鳥', '水花', '水草', '水彩', '山水', '風水', '秋水', '跳水', '出水', '落水', '冰水', '涼水', '清水', '溫水', '河水', '白水', '生水', '活水', '雪水',
+        '果汁', '果實', '果樹', '果園', '果皮', '蘋果', '結果', '糖果', '果肉', '果子', '果茶', '果凍', '瓜果', '鮮果', '成果',
+        '園丁', '園區', '公園', '校園', '樂園', '園地', '園長', '園遊', '園林', '田園', '家園', '遊園',
+        '樹木', '樹葉', '樹枝', '樹林', '樹皮', '大樹', '松樹', '果樹', '樹頭', '樹影', '樹人',
+        '葉片', '葉子', '落葉', '茶葉', '綠葉', '秋葉',
+        '綠茶', '紅茶', '奶茶', '茶杯', '茶壺', '茶香', '花茶', '果茶', '黑茶', '涼茶', '清茶', '品茶', '點茶',
+        '香水', '香味', '香蕉', '清香', '花香', '茶香', '書香',
+        '紅燈', '紅包', '紅花', '火紅', '粉紅', '鮮紅', '口紅', '眼紅',
+        '黃昏', '黃金', '黃瓜', '金黃', '蛋黃',
+        '金錢', '金屬', '現金', '獎金', '金魚', '美金', '純金',
+        '銀行', '銀色', '銀河', '銀幣', '白銀', '金銀',
+        '錢包', '錢財', '錢幣', '零錢', '價錢',
+        '心情', '心理', '心意', '心愛', '心願', '心事', '心跳', '心靈', '心聲', '小心', '好心', '愛心', '專心', '開心', '安心', '熱心', '信心', '點心', '會心', '手心', '真心', '誠心', '動心', '分心', '黑心', '實心', '機心', '滿心', '圓心', '向心', '平心', '暖心', '冰心', '內心', '感心', '野心', '連心',
+        '情感', '情緒', '情報', '情況', '情節', '情誼', '友情', '愛情', '熱情', '神情', '表情', '事情', '人情', '親情', '鄉情', '情書', '情歌', '情調', '情人', '情話', '情理', '真情', '溫情', '行情', '劇情',
+        '感覺', '感動', '感謝', '感冒', '手感', '感人', '感心', '快感', '觀感', '感想', '感情', '感染',
+        '友愛', '友好', '朋友', '好友', '隊友', '室友', '網友', '友人', '友善', '老友', '舊友', '親友',
+        '愛好', '愛護', '可愛', '親愛', '關愛', '喜愛', '愛人', '愛車', '愛國', '愛美', '父愛', '真愛', '相愛', '心愛', '舊愛',
+        '可樂', '可能', '可口', '認可', '許可', '可惜', '可怕', '可信',
+        '能力', '能源', '能量', '才能', '功能', '智能', '能手',
+        '力量', '努力', '魅力', '力氣', '力學', '力行', '腦力', '動力', '活力', '角力', '國力', '實力', '電力', '體力', '火力', '接力', '視力', '念力',
+        '音量', '熱量', '度量', '量表', '量力', '量身', '量詞', '限量',
+        '表面', '表演', '表現', '代表', '發表', '外表', '圖表',
+        '現在', '現實', '現場', '現象', '發現', '出現', '實現', '現今', '現金', '現成',
+        '實話', '實驗', '實際', '誠實', '事實', '老實', '真實', '果實', '實力', '實心', '實物', '實景', '結實',
+        '事業', '事件', '故事', '心事', '家事', '小事', '好事', '時事', '樂事', '鬧事', '記事',
+        '故鄉', '故意', '事故', '故人', '故居',
+        '鄉村', '鄉下', '鄉親', '鄉愁', '異鄉', '家鄉', '夢鄉', '鄉音', '鄉情',
+        '親切', '親友', '親手', '母親', '父親', '親人', '親情', '親熱', '雙親',
+        '父母', '祖父', '神父', '父子', '父愛',
+        '母校', '祖母', '字母', '母語',
+        '夢境', '夢幻', '美夢', '好夢', '圓夢', '舊夢', '夢鄉', '夢話', '夢遊', '作夢', '春夢', '入夢',
+        '圓滿', '圓形', '圓桌', '湯圓', '團圓', '方圓', '圓月', '圓心', '圓珠', '月圓',
+        '滿足', '滿意', '滿月', '充滿', '美滿', '滿分', '滿心', '滿面',
+        '足球', '足跡', '足夠', '手足', '遠足', '足智', '足音',
+        '遠方', '遠處', '遠大', '永遠', '遙遠', '深遠', '遠景', '遠行', '遠洋', '跳遠',
+        '方向', '方便', '北方', '南方', '東方', '西方', '前方', '方式', '方針', '方案', '方位',
+        '向前', '向上', '向日', '向陽', '向心', '流向', '風向', '意向',
+        '前進', '前景', '前途', '眼前', '以前', '目前', '前門', '前人', '前面', '前線',
+        '進步', '進行', '進出', '上進', '長進', '進門', '進修', '進口', '進軍',
+        '步伐', '步調', '散步', '腳步', '跑步', '步道', '步行', '步數', '舞步',
+        '調味', '調查', '調皮', '情調', '曲調', '協調', '音調', '聲調', '語調', '調色', '調整', '調和',
+        '味道', '味覺', '口味', '品味', '美味', '回味', '氣味', '香味', '味精',
+        '道路', '道理', '道德', '道具', '道歉', '知道', '車道', '步道', '河道', '走道', '道別', '道謝',
+        '路口', '路邊', '路線', '路燈', '馬路', '網路', '鐵路', '山路', '線路', '小路', '走路', '帶路',
+        '口袋', '口渴', '口水', '口味', '口號', '入口', '出口', '門口', '領口', '開口', '進口', '可口', '口音', '口吃', '口語', '口才', '口紅',
+        '車站', '車廂', '車輪', '火車', '汽車', '公車', '單車', '快車', '校車', '水車', '電車', '花車', '房車', '機車', '愛車', '開車', '夜車', '車票', '車燈', '車門', '車手', '車牌', '車頭', '車位',
+        '站長', '站牌', '站台', '網站', '站立', '站點',
+        '長度', '長輩', '長大', '長途', '特長', '成長', '校長', '船長', '隊長', '市長', '家長', '師長', '園長', '會長', '團長', '學長', '專長', '長相', '長壽', '長久', '長工', '長假', '長短',
+        '大海', '大山', '大樹', '大地', '大學', '大小', '偉大', '大門', '大笑', '大火', '大雨', '大風', '大象', '大衣', '大樓', '大街', '遠大', '高大', '師大', '大腦',
+        '小草', '小鳥', '小學', '小孩', '小說', '縮小', '微小', '小魚', '小吃', '小事', '小店', '小路', '小船', '小貓', '小狗', '小屋',
+        '學校', '學生', '學習', '學問', '學者', '科學', '數學', '力學', '國學', '學妹', '學弟', '學分', '學業', '學名', '開學', '入學', '好學',
+        '校園', '校門', '校車', '母校', '校風', '校服', '校歌', '校花',
+        '門口', '門鈴', '門票', '門面', '開門', '出門', '大門', '校門', '前門', '後門', '北門', '南門', '東門', '西門', '石門', '家門', '城門', '進門', '入門', '木門', '房門', '車門', '門神', '門窗', '門外', '門內',
+        '票價', '票房', '車票', '機票', '發票', '票根', '票選',
+        '價值', '價格', '價錢', '物價', '特價', '代價', '房價',
+        '包子', '包容', '包裹', '包裝', '麵包', '背包', '皮包', '書包', '錢包', '紅包', '肉包', '包廂', '包辦',
+        '子彈', '子孫', '獅子', '桌子', '椅子', '句子', '影子', '箱子', '瓜子', '鞋子', '葉子', '果子', '面子', '點子', '日子', '子女', '子夜', '子時',
+        '女王', '女生', '女神', '女孩',
+        '音樂', '音效', '音符', '聲音', '錄音', '知音', '回音', '音訊', '音調', '音色', '音箱', '音波', '口音', '字音', '鄉音', '語音', '讀音', '樂音', '發音', '高音', '走音', '足音',
+        '樂趣', '樂器', '樂觀', '快樂', '娛樂', '樂曲', '樂團', '樂章', '樂音', '樂事', '歡樂', '聲樂', '作樂', '安樂',
+        '快速', '快車', '快餐', '愉快', '飛快', '痛快', '快手', '快感', '快報',
+        '飛機', '飛船', '飛翔', '飛鳥', '飛舞', '起飛', '高飛', '飛魚', '飛雪',
+        '機會', '機器', '手機', '相機', '危機', '生機', '時機', '機智', '機密', '機車', '機票', '機場',
+        '會議', '會心', '社會', '誤會', '約會', '會場', '會長', '會面', '會客', '舞會', '體會',
+        '市民', '城市', '超市', '市區', '市面', '市立', '市長', '早市',
+        '城堡', '城牆', '長城', '古城', '皇城', '城門', '城區', '城內', '城外', '邊城',
+        '牆壁', '牆角', '牆面', '圍牆',
+        '面對', '面積', '面具', '門面', '雙面', '面試', '面談', '面子', '面色', '面容', '片面', '牌面', '外面', '市面', '前面', '滿面', '桌面', '店面', '平面', '橋面', '體面', '會面', '字面',
+        '火車', '火花', '火焰', '火災', '煙火', '燈火', '大火', '火光', '火熱', '火山', '火力', '火氣', '火紅', '走火', '生火', '山火',
+        '燈籠', '燈塔', '電燈', '台燈', '燈光', '路燈', '燈謎', '燈泡', '燈油', '燈影', '明燈', '桌燈', '點燈',
+        '電話', '電影', '電視', '閃電', '充電', '來電', '電池', '電梯', '電扇', '電車', '電線', '電力', '筆電', '水電', '斷電',
+        '影片', '影響', '攝影', '倒影', '背影', '影評', '影迷', '影展', '影視', '樹影', '燈影', '身影',
+        '話題', '話筒', '笑話', '童話', '對話', '說話', '神話', '話語', '話劇', '話頭', '話風', '情話', '夢話',
+        '笑容', '笑聲', '微笑', '歡笑', '笑臉', '笑意', '笑點',
+        '聲響', '聲浪', '掌聲', '歌聲', '鐘聲', '聲明', '尾聲', '和聲', '名聲', '風聲',
+        '歌曲', '歌詞', '歌手', '唱歌', '情歌', '民歌', '歌迷', '歌劇', '歌星', '國歌', '校歌',
+        '手套', '手指', '手帕', '手工', '選手', '對手', '高手', '雙手', '手繪', '身手', '能手', '新手', '快手', '好手', '出手', '分手', '親手', '水手', '車手',
+        '指針', '指揮', '工作', '工具', '工廠', '工程', '員工', '美工', '義工', '工地', '工人', '工業', '工資', '長工',
+        '作者', '作品', '作業', '合作', '製作', '作風', '作畫', '作夢', '作樂', '畫作',
+        '品質', '品格', '商品', '食品', '精品', '品茶', '品名', '品牌', '名品', '單品', '冰品',
+        '美麗', '美食', '完美', '優美', '甜美', '鮮美', '和美', '精美', '美夢', '美滿', '美工', '美人', '美景', '美名', '美金', '美術',
+        '好奇', '好處', '問好', '好夢', '好事', '好手', '好看', '好聽', '好玩', '好吃', '好學', '安好', '和好',
+        '山路', '山頂', '山谷', '山坡', '高山', '火山', '爬山', '冰山', '山河', '山水', '山海', '山村', '山風', '山火', '山泉', '山區', '山林', '雪山', '名山', '假山', '雲山', '河山',
+        '高興', '高級', '身高', '提高', '跳高', '高大', '高空', '高明', '高分', '高音',
+        '時間', '時鐘', '時代', '有時', '平時', '準時', '及時', '時常', '時機', '時事', '時節', '時差', '子時', '限時', '定時',
+        '間距', '間隔', '人間', '房間', '瞬間', '間接', '間斷',
+        '房屋', '廚房', '病房', '書房', '票房', '房東', '房門', '房價', '房車', '樓房',
+        '屋頂', '屋簷', '木屋', '書屋', '屋內', '屋外',
+        '頂點', '頂端', '頭頂', '絕頂', '山頂', '屋頂', '樓頂', '頂樓', '頂風', '頂多',
+        '端正', '端午', '端莊', '開端', '極端', '頂端', '雲端', '尾端', '端點', '端坐',
+        '開始', '開朗', '開發', '花開', '展開', '公開', '開門', '開水', '開花', '開口', '開車', '開學', '開店', '斷開', '分開',
+        '始終', '始末', '始祖', '始創',
+        '終點', '終究', '終於', '最終', '年終', '終年', '終場',
+        '年代', '年紀', '年輕', '童年', '新年', '少年', '去年', '今年', '年假', '年糕', '年華', '年輪',
+        '代表', '代價', '代替', '現代', '古代', '代言', '代課',
+        '古典', '古城', '古老', '古蹟', '復古', '千古', '古書', '古畫', '古人', '古今',
+        '老鼠', '敬老', '老師', '老實', '老闆', '老家', '老友', '老少',
+        '新聞', '新鮮', '新奇', '清新', '創新', '更新', '新書', '新人', '新手', '新星', '新春', '新生',
+        '奇蹟', '奇怪', '奇特', '奇觀', '神奇', '新奇', '奇才', '奇遇', '奇想', '奇花',
+        '精神', '眼神', '女神', '門神', '神情', '神氣', '神明', '神仙', '神話',
+        '精密', '專精', '精品', '精美', '精心', '精明', '味精', '精簡',
+        '專家', '專業', '專注', '專心', '專長', '專題',
+        '注意', '注視', '關注', '傾注', '注目', '注入',
+        '視野', '視線', '視覺', '重視', '近視', '視力', '視窗',
+        '線條', '線索', '前線', '直線', '視線', '光線', '路線', '界線', '底線', '邊線', '電線', '線路', '線頭', '線人',
+        '條件', '條紋', '條約', '麵條', '字條',
+        '信心', '信箱', '信念', '信賴', '相信', '自信', '信紙', '信用', '信封', '可信',
+        '冰箱', '音箱', '書箱', '信箱', '紙箱', '箱子', '箱包', '箱底',
+        '冰塊', '冰涼', '冰川', '結冰', '刨冰', '冰山', '冰水', '冰心', '冰點',
+        '涼爽', '涼亭', '清涼', '微涼', '涼風', '涼水', '涼茶', '涼意',
+        '清楚', '清晨', '清新', '清涼', '清香', '清白', '清水', '清明', '清風', '清茶', '清純',
+        '晨跑', '早晨', '凌晨', '清晨', '晨光', '晨風', '晨露', '晨星',
+        '早春', '早餐', '早安', '提早', '早點', '早上', '早市',
+        '安全', '安靜', '安慰', '平安', '晚安', '安心', '安家', '安好', '安樂',
+        '平常', '平坦', '和平', '公平', '水平', '平原', '平地', '平日', '平靜', '平衡', '平面', '平心', '太平',
+        '和諧', '暖和', '祥和', '溫和', '和風', '和好', '和聲', '和美',
+        '溫暖', '溫度', '溫柔', '體溫', '氣溫', '重溫', '溫水', '溫室', '溫情', '溫書',
+        '暖流', '回暖', '冷暖', '暖風', '暖陽', '暖心', '暖色',
+        '流向', '流行', '交流', '河流', '流星', '流水', '流淚', '流域', '流光', '流沙', '物流',
+        '河岸', '河邊', '河水', '河床', '河道', '銀河',
+        '邊界', '邊緣', '身邊', '旁邊', '海邊', '路邊', '河邊', '邊城', '邊線', '邊區',
+        '世界', '眼界', '國界', '界限', '界定',
+        '眼淚', '雙眼', '眨眼', '眼神', '眼前', '眼光', '眼角', '眼紅', '淚眼',
+        '落淚', '流淚', '淚珠',
+        '雙倍', '成雙', '無雙', '雙手', '雙親', '雙魚',
+        '成功', '成長', '成熟', '成為', '成員', '完成', '養成', '變成', '成果', '成語', '成人', '成形', '現成',
+        '員警', '隊員', '演員', '船員', '店員', '員外',
+        '團隊', '排隊', '球隊', '隊友', '隊伍', '隊形',
+        '團結', '社團', '氣團', '團圓', '團體', '團長', '樂團',
+        '結果', '結束', '總結', '連結', '結冰', '結實', '結伴', '結緣',
+        '連續', '連忙', '牽連', '相連', '連夜', '連天', '連心',
+        '真相', '互相', '長相', '相機', '相思', '相同', '相反', '相愛', '相見', '相約',
+        '真誠', '認真', '純真', '真實', '真心', '真理', '真情', '真愛', '真假',
+        '誠懇', '誠意', '忠誠', '熱誠', '誠實', '誠心',
+        '純淨', '純潔', '單純', '清純', '純白', '純金', '純色',
+        '單車', '簡單', '孤單', '名單', '單純', '單人', '單字', '單手', '單身', '單品',
+        '簡潔', '簡訊', '簡介', '精簡', '簡明', '簡直',
+        '跳躍', '跳舞', '跳高', '跳遠', '跳板', '跳水',
+        '舞台', '舞蹈', '舞曲', '舞步', '舞會',
+        '台北', '台南', '台中', '講台', '櫃台', '站台', '台風', '台詞', '台階', '戲台',
+        '北極', '東北', '西北', '北方', '北風', '北門', '北海',
+        '南極', '指南', '東南', '西南', '南方', '南風', '南門', '南海', '南瓜',
+        '東西', '房東', '東方', '東風', '東海', '東門',
+        '西瓜', '西風', '西門', '西裝',
+        '木瓜', '瓜分', '瓜子', '瓜果', '瓜田',
+        '積木', '木頭', '木屋', '木馬', '木魚', '木門', '木桌', '木船', '木板',
+        '極限', '積極', '太極',
+        '太太',
+        '喜歡', '喜悅', '喜慶', '驚喜', '恭喜',
+        '歡呼', '歡樂', '狂歡',
+        '鳥巢', '鳥鳴', '鳥語', '候鳥', '小鳥', '飛鳥', '水鳥', '海鳥', '鳥類', '鳥蛋',
+        '語言', '語詞', '成語', '母語', '國語', '語法', '語意', '口語',
+        '詞彙', '詞語', '詞曲', '台詞', '歌詞', '名詞', '詞典', '詞組', '詞意', '量詞',
+        '曲調', '曲折', '樂曲', '名曲', '戲曲', '舞曲', '曲目', '曲風', '曲子',
+        '折扣', '折紙', '打折',
+        '紙張', '紙船', '報紙', '信紙', '白紙', '紙箱', '紙花', '紙條', '紙幣', '紙巾',
+        '船員', '船隻', '帆船', '漁船', '飛船', '船長', '遊船', '小船', '木船',
+        '魚類', '魚肉', '釣魚', '鮮魚', '金魚', '小魚', '黑魚', '白魚', '草魚', '魚湯', '魚蛋', '魚油', '魚丸', '魚群', '飛魚', '木魚', '海魚', '活魚', '雙魚',
+        '鮮花', '鮮豔', '鮮美', '海鮮', '鮮果', '鮮奶', '鮮紅',
+        '旅行', '旅遊', '旅館', '旅客', '商旅', '旅途', '旅社',
+        '遊戲', '遊客', '遊覽', '遊記', '春遊', '周遊', '導遊', '園遊', '夢遊', '遊園', '遊行', '遊船', '出遊',
+        '戲劇', '戲院', '馬戲', '演戲', '戲水', '戲法', '戲曲',
+        '演出', '演講', '主演', '演藝', '演奏',
+        '出發', '日出', '付出', '出門', '出手', '出國', '出遊', '出行', '出氣', '出水',
+        '發亮', '開發', '爆發', '發燒', '發音', '發財', '發問', '發芽',
+        '亮點', '亮度', '閃亮', '亮麗',
+        '月餅', '歲月', '明月', '月亮', '月球', '月圓', '月夜', '秋月', '日月',
+        '日出', '日落', '日常', '假日', '明日', '夏日', '生日', '日光', '日報', '日子', '日夜', '度日',
+        '落日', '角落', '部落', '失落', '落水', '落空',
+        '角度', '主角', '配角', '牆角', '衣角', '眼角',
+        '意義', '意見', '意思', '意外', '意圖', '創意', '善意', '意念', '意向',
+        '思考', '思念', '相思', '巧思', '思維', '思鄉',
+        '紀念', '觀念', '想念', '意念', '念舊',
+        '觀眾', '觀點', '奇觀', '外觀', '觀光', '觀賞',
+        '點頭', '點亮', '優點', '起點', '景點', '終點', '站點', '點名', '點茶', '早點', '端點',
+        '優秀', '優雅', '優良', '優惠', '優先',
+        '皮鞋', '書皮', '果皮', '樹皮', '調皮', '皮膚', '皮帶', '皮衣',
+        '鞋帶', '布鞋', '鞋底', '鞋盒',
+        '帶路', '熱帶', '地帶',
+        '熱鬧', '炎熱', '火熱', '親熱', '熱情',
+        '鬧鐘', '鬧區', '吵鬧', '打鬧', '鬧事', '鬧劇',
+        '鐘樓', '鐘點', '時鐘',
+        '身體', '身影', '身手', '單身',
+        '體溫', '體力', '體會', '體面',
+        '接力', '接頭', '接近', '接龍',
+        '斷水', '斷電', '斷開',
+        '外國', '外面', '外地', '外出', '外交', '門外', '場外', '城外', '屋外', '員外',
+        '內心', '內容', '內地', '內衣', '屋內', '場內', '城內', '門內',
+        '警方', '警鈴', '警告',
+        '片頭', '片尾', '底片',
+        '尾聲', '尾端',
+        '定時', '定理', '定心', '定位', '界定',
+        '限時', '限量', '限度', '界限',
+        '數目', '數理', '分數', '步數',
+        '目光', '目前', '目擊', '曲目', '注目',
+        '樓房', '樓頂', '樓下', '大樓', '牌樓', '頂樓',
+        '長假', '年假', '度假',
+        '衣服', '大衣', '雨衣', '球衣', '冬衣', '毛衣', '布衣',
+        '湯圓', '湯頭', '魚湯',
+        '蛋黃', '蛋白', '魚蛋', '鳥蛋',
+        '肉包', '肉類', '果肉', '魚肉',
+        '劇場', '話劇', '歌劇',
+        '讀者', '導讀',
+        '橋面', '橋頭', '石橋',
+        '地板', '木板', '跳板',
+        '分享', '分開', '分明', '分心', '分手', '滿分', '瓜分', '高分', '學分',
+        '學區', '區分', '區別', '區域', '市區', '鬧區', '山區', '園區', '邊區', '城區',
+        '入口', '入學', '入門', '入夢', '注入',
+        '舊書', '舊友', '舊愛', '舊夢', '舊家',
+        '走路', '走道', '走音', '走火',
+        '野花', '野草', '野心', '田野',
+        '田園', '田地', '瓜田',
+        '底線', '底色', '箱底', '鞋底',
+        '西裝', '夏裝',
+        '街頭', '大街', '街道',
+        '象牙', '大象',
+        '土產', '土地', '領土',
+        '產量',
+        '島國', '寶島', '海島',
+        '庫存', '水庫', '寶庫',
+        '飯桌', '飯店', '早飯', '午飯', '晚飯',
+        '中午', '午夜',
+        '晚安',
+        '報紙', '海報', '快報', '畫報', '日報',
+        '章魚', '文章', '圖章', '樂章'
+      ];
+
+      const uniqueWords = Array.from(
+        new Set(RAW_WORDS.map((w) => w.trim()).filter((w) => w.length >= 2))
+      );
+
+      function buildPrunedDictionary(words) {
+        let active = words.slice();
+        let changed = true;
+
+        while (changed) {
+          changed = false;
+          const byStart = new Map();
+          for (const word of active) {
+            const first = word[0];
+            if (!byStart.has(first)) byStart.set(first, []);
+            byStart.get(first).push(word);
+          }
+
+          const nextActive = [];
+          for (const word of active) {
+            const last = word[word.length - 1];
+            const candidates = byStart.get(last) || [];
+            const validNextCount = candidates.filter((c) => c !== word).length;
+            if (validNextCount >= 2) {
+              nextActive.push(word);
+            } else {
+              changed = true;
+            }
+          }
+          active = nextActive;
+        }
+
+        const startMap = new Map();
+        for (const word of active) {
+          const first = word[0];
+          if (!startMap.has(first)) startMap.set(first, []);
+          startMap.get(first).push(word);
+        }
+
+        return { words: active, startMap };
+      }
+
+      const DICT = buildPrunedDictionary(uniqueWords);
+
+      function shuffle(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      function getInitialPromptWord() {
+        const richWords = DICT.words.filter((w) => {
+          const last = w[w.length - 1];
+          const list = DICT.startMap.get(last) || [];
+          return list.length >= 4;
+        });
+        const pool = richWords.length > 0 ? richWords : DICT.words;
+        return pool[Math.floor(Math.random() * pool.length)];
+      }
+
+      function generateRoundWords(currentPrompt, recentWords = []) {
+        const targetChar = currentPrompt[currentPrompt.length - 1];
+        const promptFirstChar = currentPrompt[0];
+        const recentSet = new Set(recentWords);
+
+        const allValid = (DICT.startMap.get(targetChar) || []).filter((w) => w !== currentPrompt);
+        const freshValid = allValid.filter((w) => !recentSet.has(w));
+        const fallbackValid = allValid.filter((w) => recentSet.has(w));
+        const validPool = shuffle(freshValid).concat(shuffle(fallbackValid));
+        const chosenValid = validPool.slice(0, 2);
+
+        const usedSet = new Set([currentPrompt, ...chosenValid]);
+        const allTraps = uniqueWords.filter((w) => w[0] !== targetChar && !usedSet.has(w));
+
+        const trickyTraps = allTraps.filter(
+          (w) => (w[w.length - 1] === targetChar || w[0] === promptFirstChar) && !recentSet.has(w)
+        );
+        const normalFreshTraps = allTraps.filter(
+          (w) => !recentSet.has(w) && !trickyTraps.includes(w)
+        );
+        const fallbackTraps = allTraps.filter((w) => recentSet.has(w));
+
+        const chosenTraps = [];
+        const shuffledTricky = shuffle(trickyTraps);
+        const shuffledNormal = shuffle(normalFreshTraps);
+        const shuffledFallback = shuffle(fallbackTraps);
+
+        for (const w of shuffledTricky) {
+          if (chosenTraps.length >= 2) break;
+          chosenTraps.push(w);
+        }
+        for (const w of shuffledNormal) {
+          if (chosenTraps.length >= 3) break;
+          if (!chosenTraps.includes(w)) chosenTraps.push(w);
+        }
+        for (const w of shuffledTricky) {
+          if (chosenTraps.length >= 3) break;
+          if (!chosenTraps.includes(w)) chosenTraps.push(w);
+        }
+        for (const w of shuffledFallback) {
+          if (chosenTraps.length >= 3) break;
+          if (!chosenTraps.includes(w)) chosenTraps.push(w);
+        }
+
+        return shuffle([
+          ...chosenValid.map((text) => ({ text, isValid: true })),
+          ...chosenTraps.map((text) => ({ text, isValid: false }))
+        ]);
+      }
+
+      function isValidChain(currentPrompt, candidateWord) {
+        if (!currentPrompt || !candidateWord) return false;
+        return currentPrompt[currentPrompt.length - 1] === candidateWord[0];
+      }
+
+      return {
+        getInitialPromptWord,
+        generateRoundWords,
+        isValidChain
+      };
+    })();
+
+    /**
+     * 第二部分：貪吃蛇主遊戲引擎（純學生遊玩版，含靜默成績回傳與離線自動補傳）
+     */
+    (function () {
+      'use strict';
+
+      const COLS = 22;
+      const ROWS = 14;
+      const CELL_SIZE = 40;
+      const LOGICAL_WIDTH = COLS * CELL_SIZE;
+      const LOGICAL_HEIGHT = ROWS * CELL_SIZE;
+
+      const SPEED_MAP = {
+        verySlow: 285,
+        slow: 215,
+        normal: 155,
+        fast: 110
+      };
+
+      const MODE_LIVES = {
+        standard: 3,
+        hardcore: 1
+      };
+
+      const BEST_SCORE_KEY = 'word_chain_snake_best_score_v1';
+      const SHEET_URL_KEY = 'word_chain_snake_sheet_endpoint_v1';
+      const PENDING_SYNC_KEY = 'word_chain_snake_pending_sync_v1';
+      const LOCAL_BOARD_KEY = 'word_chain_snake_local_board_v1';
+      const DEFAULT_SHEET_ENDPOINT =
+        'https://script.google.com/macros/s/AKfycbxFw112XVaJ8KeTV9O7YvjR6RRPIFL3OvmNDRY8Qw4BnwP1zEDY3m68RBm_rStAUJOd/exec';
+
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      const canvasFrame = document.querySelector('.canvas-frame');
+      const boardStage = document.getElementById('boardStage');
+      const touchControlsEl = document.getElementById('touchControls');
+
+      const playerBadgeEl = document.getElementById('playerBadge');
+      const scoreValueEl = document.getElementById('scoreValue');
+      const timeValueEl = document.getElementById('timeValue');
+      const comboValueEl = document.getElementById('comboValue');
+      const chainCountValueEl = document.getElementById('chainCountValue');
+      const bestScoreValueEl = document.getElementById('bestScoreValue');
+      const livesDisplayEl = document.getElementById('livesDisplay');
+
+      const promptWordBoxEl = document.getElementById('promptWordBox');
+      const promptPrefixEl = document.getElementById('promptPrefix');
+      const promptTargetEl = document.getElementById('promptTarget');
+      const targetCharHintEl = document.getElementById('targetCharHint');
+      const chainTrailEl = document.getElementById('chainTrail');
+      const toastBannerEl = document.getElementById('toastBanner');
+
+      const startOverlayEl = document.getElementById('startOverlay');
+      const pauseOverlayEl = document.getElementById('pauseOverlay');
+      const gameOverOverlayEl = document.getElementById('gameOverOverlay');
+
+      const playerNameInput = document.getElementById('playerNameInput');
+      const clearNameBtn = document.getElementById('clearNameBtn');
+      const nameErrorText = document.getElementById('nameErrorText');
+
+      const pausePromptTextEl = document.getElementById('pausePromptText');
+      const gameOverReasonBadgeEl = document.getElementById('gameOverReasonBadge');
+      const gameOverTitleEl = document.getElementById('gameOverTitle');
+      const gameOverReasonTextEl = document.getElementById('gameOverReasonText');
+      const savedPlayerNameEl = document.getElementById('savedPlayerName');
+      const finalScoreEl = document.getElementById('finalScore');
+      const finalTimeEl = document.getElementById('finalTime');
+      const finalChainCountEl = document.getElementById('finalChainCount');
+      const finalMaxComboEl = document.getElementById('finalMaxCombo');
+      const finalChainListEl = document.getElementById('finalChainList');
+
+      const dpadToggleBtn = document.getElementById('dpadToggleBtn');
+      const soundToggleBtn = document.getElementById('soundToggleBtn');
+      const pauseBtn = document.getElementById('pauseBtn');
+
+      const startBtn = document.getElementById('startBtn');
+      const resumeBtn = document.getElementById('resumeBtn');
+      const restartFromPauseBtn = document.getElementById('restartFromPauseBtn');
+      const restartBtn = document.getElementById('restartBtn');
+      const switchPlayerBtn = document.getElementById('switchPlayerBtn');
+
+      const leaderboardOverlayEl = document.getElementById('leaderboardOverlay');
+      const leaderboardSourceBadgeEl = document.getElementById('leaderboardSourceBadge');
+      const leaderboardTableBodyEl = document.getElementById('leaderboardTableBody');
+      const leaderboardEmptyHintEl = document.getElementById('leaderboardEmptyHint');
+      const leaderboardBtn = document.getElementById('leaderboardBtn');
+      const startLeaderboardBtn = document.getElementById('startLeaderboardBtn');
+      const overLeaderboardBtn = document.getElementById('overLeaderboardBtn');
+      const closeLeaderboardBtn = document.getElementById('closeLeaderboardBtn');
+      const refreshLeaderboardBtn = document.getElementById('refreshLeaderboardBtn');
+
+      let selectedSpeed = 'verySlow';
+      let selectedMode = 'standard';
+      let soundEnabled = true;
+
+      const isTouchDevice =
+        'ontouchstart' in window ||
+        navigator.maxTouchPoints > 0 ||
+        (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+      let dpadVisible = Boolean(isTouchDevice);
+
+      let gameState = 'idle';
+      let currentPlayerName = '';
+      let snake = [];
+      let direction = { x: 1, y: 0 };
+      let directionQueue = [];
+      let pendingGrowth = 0;
+
+      let currentPrompt = '';
+      let chainHistory = [];
+      let boardWords = [];
+
+      let score = 0;
+      let bestScore = loadBestScore();
+      let combo = 0;
+      let maxCombo = 0;
+      let lives = 3;
+      let maxLives = 3;
+
+      let activeElapsedMs = 0;
+      let lastDisplayedSec = -1;
+
+      let particles = [];
+      let floatingTexts = [];
+      let lastTickTime = 0;
+      let tickAccumulator = 0;
+      let toastTimer = null;
+
+      let audioCtx = null;
+
+      function ensureAudioContext() {
+        if (!soundEnabled) return null;
+        if (!audioCtx) {
+          const AudioContextCtor = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextCtor) audioCtx = new AudioContextCtor();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playTone(freq, duration, type = 'sine', volume = 0.12, delay = 0) {
+        const ac = ensureAudioContext();
+        if (!ac) return;
+        const now = ac.currentTime + delay;
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(volume, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      function playSuccessSound() {
+        playTone(523.25, 0.1, 'triangle', 0.13, 0);
+        playTone(659.25, 0.1, 'triangle', 0.13, 0.06);
+        playTone(783.99, 0.16, 'triangle', 0.14, 0.12);
+      }
+
+      function playTrapSound() {
+        playTone(210, 0.14, 'sawtooth', 0.11, 0);
+        playTone(155, 0.22, 'sawtooth', 0.11, 0.1);
+      }
+
+      function playGameOverSound() {
+        playTone(300, 0.14, 'sawtooth', 0.11, 0);
+        playTone(240, 0.15, 'sawtooth', 0.11, 0.13);
+        playTone(170, 0.28, 'sawtooth', 0.12, 0.26);
+      }
+
+      function loadBestScore() {
+        try {
+          const raw = localStorage.getItem(BEST_SCORE_KEY);
+          const parsed = parseInt(raw, 10);
+          return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+        } catch {
+          return 0;
+        }
+      }
+
+      function saveBestScore(value) {
+        try {
+          localStorage.setItem(BEST_SCORE_KEY, String(value));
+        } catch {
+          // 忽略儲存限制
+        }
+      }
+
+      /**
+       * 若老師透過班級專用連結（?sheet=...）開啟遊戲，記錄端點並於背景靜默上傳成績
+       */
+      function initSheetEndpoint() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const sheetParam = (params.get('sheet') || '').trim();
+          if (sheetParam && sheetParam.startsWith('https://script.google.com/')) {
+            localStorage.setItem(SHEET_URL_KEY, sheetParam);
+          }
+        } catch {
+          // 忽略瀏覽器限制
+        }
+      }
+
+      function getSheetEndpoint() {
+        try {
+          const saved = (localStorage.getItem(SHEET_URL_KEY) || '').trim();
+          if (saved) return saved;
+        } catch {
+          // 忽略儲存限制
+        }
+        return DEFAULT_SHEET_ENDPOINT;
+      }
+
+      function loadPendingQueue() {
+        try {
+          const raw = localStorage.getItem(PENDING_SYNC_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function savePendingQueue(list) {
+        try {
+          localStorage.setItem(PENDING_SYNC_KEY, JSON.stringify(list));
+        } catch {
+          // 忽略儲存限制
+        }
+      }
+
+      async function sendPayloadToSheet(url, payload) {
+        const isFileProtocol = window.location.protocol === 'file:';
+        const res = await fetch(url, {
+          method: 'POST',
+          mode: isFileProtocol ? 'no-cors' : 'cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        if (isFileProtocol || res.type === 'opaque') return true;
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (!data || data.ok !== true) throw new Error('Sync failed');
+        return true;
+      }
+
+      async function flushPendingQueue() {
+        const url = getSheetEndpoint();
+        if (!url) return;
+        const queue = loadPendingQueue();
+        if (queue.length === 0) return;
+
+        const remaining = [];
+        for (const item of queue) {
+          try {
+            await sendPayloadToSheet(url, item);
+          } catch {
+            remaining.push(item);
+          }
+        }
+        savePendingQueue(remaining);
+      }
+
+      function submitScoreSilently(entry) {
+        const url = getSheetEndpoint();
+        if (!url) return;
+        const queue = loadPendingQueue();
+        queue.push(entry);
+        savePendingQueue(queue);
+        flushPendingQueue();
+      }
+
+      function formatDurationMMSS(ms) {
+        const totalSec = Math.max(0, Math.floor(ms / 1000));
+        const min = Math.floor(totalSec / 60);
+        const sec = totalSec % 60;
+        return `${String(min).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+      }
+
+      function formatDateTime(date) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        const hh = String(date.getHours()).padStart(2, '0');
+        const mm = String(date.getMinutes()).padStart(2, '0');
+        return `${y}/${m}/${d} ${hh}:${mm}`;
+      }
+
+      function applyDpadVisibility() {
+        if (dpadVisible) {
+          touchControlsEl.classList.add('visible');
+          boardStage.classList.add('with-dpad');
+          dpadToggleBtn.classList.add('active');
+        } else {
+          touchControlsEl.classList.remove('visible');
+          boardStage.classList.remove('with-dpad');
+          dpadToggleBtn.classList.remove('active');
+        }
+      }
+
+      function setupCanvasResolution() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = LOGICAL_WIDTH * dpr;
+        canvas.height = LOGICAL_HEIGHT * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function showToast(message, type) {
+        toastBannerEl.textContent = message;
+        toastBannerEl.className = `toast-banner ${type} show`;
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastBannerEl.classList.remove('show');
+        }, 1800);
+      }
+
+      function triggerBoardShake() {
+        canvasFrame.classList.remove('shake');
+        void canvasFrame.offsetWidth;
+        canvasFrame.classList.add('shake');
+      }
+
+      function updateTimeHUD(force = false) {
+        const currentSec = Math.floor(activeElapsedMs / 1000);
+        if (force || currentSec !== lastDisplayedSec) {
+          lastDisplayedSec = currentSec;
+          timeValueEl.textContent = formatDurationMMSS(activeElapsedMs);
+        }
+      }
+
+      function updateHUD() {
+        playerBadgeEl.textContent = currentPlayerName || '未登入';
+        scoreValueEl.textContent = String(score);
+        updateTimeHUD(true);
+        comboValueEl.textContent = String(combo);
+        chainCountValueEl.textContent = String(chainHistory.length);
+        bestScoreValueEl.textContent = String(bestScore);
+
+        livesDisplayEl.innerHTML = '';
+        for (let i = 0; i < maxLives; i++) {
+          const span = document.createElement('span');
+          span.className = `heart ${i < lives ? '' : 'lost'}`;
+          span.textContent = '❤️';
+          livesDisplayEl.appendChild(span);
+        }
+
+        if (currentPrompt && currentPrompt.length >= 2) {
+          const prefix = currentPrompt.slice(0, -1);
+          const targetChar = currentPrompt[currentPrompt.length - 1];
+          promptPrefixEl.textContent = prefix;
+          promptTargetEl.textContent = targetChar;
+          targetCharHintEl.textContent = targetChar;
+        }
+
+        chainTrailEl.innerHTML = '';
+        const recentSlice = chainHistory.slice(-8);
+        if (chainHistory.length > 8) {
+          const ellipsis = document.createElement('span');
+          ellipsis.className = 'chain-arrow';
+          ellipsis.textContent = '…';
+          chainTrailEl.appendChild(ellipsis);
+        }
+        recentSlice.forEach((word, idx) => {
+          if (idx > 0) {
+            const arrow = document.createElement('span');
+            arrow.className = 'chain-arrow';
+            arrow.textContent = '→';
+            chainTrailEl.appendChild(arrow);
+          }
+          const chip = document.createElement('span');
+          const isLast = idx === recentSlice.length - 1;
+          chip.className = `chain-chip ${isLast ? 'current' : ''}`;
+          chip.textContent = word;
+          chainTrailEl.appendChild(chip);
+        });
+        chainTrailEl.scrollLeft = chainTrailEl.scrollWidth;
+      }
+
+      function animatePromptBump() {
+        promptWordBoxEl.classList.remove('bump');
+        void promptWordBoxEl.offsetWidth;
+        promptWordBoxEl.classList.add('bump');
+      }
+
+      function spawnFiveWords() {
+        const recentWords = chainHistory.slice(-16);
+        const items = WordChainDict.generateRoundWords(currentPrompt, recentWords);
+        const head = snake[0];
+        const snakeSet = new Set(snake.map((seg) => `${seg.x},${seg.y}`));
+
+        function canPlaceAt(gx, gy, placedList, requirePadding) {
+          if (gx < 0 || gx + 1 >= COLS || gy < 0 || gy >= ROWS) return false;
+          if (snakeSet.has(`${gx},${gy}`) || snakeSet.has(`${gx + 1},${gy}`)) return false;
+
+          const distLeft = Math.abs(gx - head.x) + Math.abs(gy - head.y);
+          const distRight = Math.abs(gx + 1 - head.x) + Math.abs(gy - head.y);
+          if (Math.min(distLeft, distRight) <= 2) return false;
+
+          for (let step = 1; step <= 3; step++) {
+            const ax = head.x + direction.x * step;
+            const ay = head.y + direction.y * step;
+            if ((gx === ax || gx + 1 === ax) && gy === ay) return false;
+          }
+
+          const pad = requirePadding ? 1 : 0;
+          for (const p of placedList) {
+            const horizOverlap = gx <= p.gx + 1 + pad && gx + 1 + pad >= p.gx;
+            const vertOverlap = gy <= p.gy + pad && gy + pad >= p.gy;
+            if (horizOverlap && vertOverlap) return false;
+          }
+
+          return true;
+        }
+
+        const allPositions = [];
+        for (let y = 0; y < ROWS; y++) {
+          for (let x = 0; x < COLS - 1; x++) {
+            allPositions.push({ gx: x, gy: y });
+          }
+        }
+
+        function tryAssign(requirePadding) {
+          for (let i = allPositions.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            const tmp = allPositions[i];
+            allPositions[i] = allPositions[j];
+            allPositions[j] = tmp;
+          }
+
+          const placed = [];
+          for (const item of items) {
+            let found = null;
+            for (const pos of allPositions) {
+              if (canPlaceAt(pos.gx, pos.gy, placed, requirePadding)) {
+                found = pos;
+                break;
+              }
+            }
+            if (!found) return null;
+            placed.push({
+              text: item.text,
+              isValid: item.isValid,
+              gx: found.gx,
+              gy: found.gy,
+              spawnAnim: 0
+            });
+          }
+          return placed;
+        }
+
+        let result = tryAssign(true);
+        if (!result) result = tryAssign(false);
+
+        if (!result) {
+          const placed = [];
+          for (const item of items) {
+            let found = { gx: 0, gy: 0 };
+            outer: for (let y = 0; y < ROWS; y++) {
+              for (let x = 0; x < COLS - 1; x++) {
+                const busy =
+                  snakeSet.has(`${x},${y}`) ||
+                  snakeSet.has(`${x + 1},${y}`) ||
+                  placed.some((p) => y === p.gy && x <= p.gx + 1 && x + 1 >= p.gx);
+                if (!busy) {
+                  found = { gx: x, gy: y };
+                  break outer;
+                }
+              }
+            }
+            placed.push({
+              text: item.text,
+              isValid: item.isValid,
+              gx: found.gx,
+              gy: found.gy,
+              spawnAnim: 0
+            });
+          }
+          result = placed;
+        }
+
+        boardWords = result;
+      }
+
+      function emitParticles(gx, gy, color, count = 18) {
+        const cx = (gx + 1) * CELL_SIZE;
+        const cy = (gy + 0.5) * CELL_SIZE;
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+          const speed = 1.4 + Math.random() * 3.4;
+          particles.push({
+            x: cx,
+            y: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            radius: 2.5 + Math.random() * 3.5,
+            color,
+            alpha: 1
+          });
+        }
+      }
+
+      function addFloatingText(gx, gy, text, color) {
+        floatingTexts.push({
+          x: (gx + 1) * CELL_SIZE,
+          y: gy * CELL_SIZE + 12,
+          text,
+          color,
+          alpha: 1,
+          vy: -0.9
+        });
+      }
+
+      function startNewGame(useExistingName = false) {
+        if (!useExistingName) {
+          const typedName = playerNameInput.value.trim();
+          if (!typedName) {
+            playerNameInput.classList.add('invalid');
+            nameErrorText.classList.remove('hidden');
+            playerNameInput.focus();
+            return;
+          }
+          currentPlayerName = typedName;
+        } else if (!currentPlayerName) {
+          startOverlayEl.classList.remove('hidden');
+          playerNameInput.focus();
+          return;
+        }
+
+        playerNameInput.classList.remove('invalid');
+        nameErrorText.classList.add('hidden');
+
+        ensureAudioContext();
+
+        const startX = 6;
+        const startY = Math.floor(ROWS / 2);
+        snake = [
+          { x: startX, y: startY },
+          { x: startX - 1, y: startY },
+          { x: startX - 2, y: startY }
+        ];
+        direction = { x: 1, y: 0 };
+        directionQueue = [];
+        pendingGrowth = 0;
+
+        currentPrompt = WordChainDict.getInitialPromptWord();
+        chainHistory = [currentPrompt];
+
+        score = 0;
+        combo = 0;
+        maxCombo = 0;
+        maxLives = MODE_LIVES[selectedMode] || 3;
+        lives = maxLives;
+
+        activeElapsedMs = 0;
+        lastDisplayedSec = -1;
+
+        particles = [];
+        floatingTexts = [];
+        tickAccumulator = 0;
+        lastTickTime = performance.now();
+
+        spawnFiveWords();
+        updateHUD();
+
+        startOverlayEl.classList.add('hidden');
+        pauseOverlayEl.classList.add('hidden');
+        gameOverOverlayEl.classList.add('hidden');
+        leaderboardOverlayEl.classList.add('hidden');
+
+        gameState = 'playing';
+        showToast(`${currentPlayerName} 加油！請找「${currentPrompt[currentPrompt.length - 1]}」開頭的語詞`, 'good');
+      }
+
+      function pauseGame() {
+        if (gameState !== 'playing') return;
+        gameState = 'paused';
+        pausePromptTextEl.textContent = currentPrompt;
+        pauseOverlayEl.classList.remove('hidden');
+      }
+
+      function resumeGame() {
+        if (gameState !== 'paused') return;
+        pauseOverlayEl.classList.add('hidden');
+        lastTickTime = performance.now();
+        gameState = 'playing';
+      }
+
+      /**
+       * 將玩家姓名進行隱私遮罩：僅保留最後一個字，其餘字元全部替換為 *
+       */
+      function maskPlayerName(rawName) {
+        const chars = Array.from(String(rawName || '').trim());
+        if (chars.length <= 1) return '*';
+        return '*'.repeat(chars.length - 1) + chars[chars.length - 1];
+      }
+
+      /**
+       * 讀取本機已遮罩的排行榜快取
+       */
+      function loadLocalLeaderboard() {
+        try {
+          const raw = localStorage.getItem(LOCAL_BOARD_KEY);
+          const list = raw ? JSON.parse(raw) : [];
+          return Array.isArray(list) ? list : [];
+        } catch (err) {
+          return [];
+        }
+      }
+
+      /**
+       * 將本次成績以遮罩後的姓名寫入本機排行榜（最高分優先，同分時時間越短越前）
+       */
+      function saveLocalLeaderboardEntry(playerName, scoreVal, totalSeconds, timeFormatted) {
+        try {
+          const list = loadLocalLeaderboard();
+          list.push({
+            maskedName: maskPlayerName(playerName),
+            score: Math.max(0, Number(scoreVal) || 0),
+            totalSeconds: Math.max(0, Number(totalSeconds) || 0),
+            timeFormatted: String(timeFormatted || '00:00')
+          });
+          list.sort((a, b) => {
+            if (b.score !== a.score) return b.score - a.score;
+            return a.totalSeconds - b.totalSeconds;
+          });
+          localStorage.setItem(LOCAL_BOARD_KEY, JSON.stringify(list.slice(0, 10)));
+        } catch (err) {
+          // 忽略無痕模式或瀏覽器儲存空間寫入限制
+        }
+      }
+
+      /**
+       * 繪製排行榜表格（所有文字欄位皆以 textContent 寫入避免 XSS）
+       */
+      function renderLeaderboard(entries, sourceText) {
+        if (sourceText) {
+          leaderboardSourceBadgeEl.textContent = sourceText;
+        }
+        leaderboardTableBodyEl.innerHTML = '';
+
+        if (!entries || entries.length === 0) {
+          leaderboardEmptyHintEl.classList.remove('hidden');
+          return;
+        }
+
+        leaderboardEmptyHintEl.classList.add('hidden');
+        const rankMedals = ['🥇', '🥈', '🥉'];
+
+        entries.slice(0, 10).forEach((entry, index) => {
+          const tr = document.createElement('tr');
+
+          const rankTd = document.createElement('td');
+          rankTd.className = 'lb-rank';
+          rankTd.textContent = index < 3 ? rankMedals[index] : String(index + 1);
+
+          const nameTd = document.createElement('td');
+          nameTd.textContent = maskPlayerName(entry.maskedName || entry.name);
+
+          const scoreTd = document.createElement('td');
+          scoreTd.className = 'lb-score';
+          scoreTd.textContent = String(Number(entry.score) || 0);
+
+          const timeTd = document.createElement('td');
+          const fallbackSec = Math.max(0, Number(entry.totalSeconds) || 0);
+          timeTd.textContent = entry.timeFormatted || formatDurationMMSS(fallbackSec * 1000);
+
+          tr.appendChild(rankTd);
+          tr.appendChild(nameTd);
+          tr.appendChild(scoreTd);
+          tr.appendChild(timeTd);
+          leaderboardTableBodyEl.appendChild(tr);
+        });
+      }
+
+      /**
+       * 優先從教師設定的 Apps Script 讀取已遮罩之全班前 10 名即時排行榜，失敗時降級顯示本機排行
+       */
+      async function fetchAndRenderLeaderboard() {
+        const localEntries = loadLocalLeaderboard();
+        const endpoint = getSheetEndpoint();
+
+        if (!endpoint) {
+          renderLeaderboard(localEntries, '📱 本機裝置排行（姓名已遮罩）');
+          return;
+        }
+
+        renderLeaderboard(localEntries, '⏳ 正在更新全班即時排行…');
+
+        try {
+          const sep = endpoint.includes('?') ? '&' : '?';
+          const res = await fetch(`${endpoint}${sep}action=leaderboard&_t=${Date.now()}`);
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          if (data && data.ok && Array.isArray(data.leaderboard)) {
+            renderLeaderboard(data.leaderboard, '🌐 全班即時排行・前 10 名（姓名已遮罩）');
+            return;
+          }
+          renderLeaderboard(localEntries, '⚠️ 試算表腳本尚未更新（目前僅顯示本機紀錄）');
+        } catch (err) {
+          renderLeaderboard(localEntries, '📱 無法讀取全班排行（目前顯示本機紀錄）');
+        }
+      }
+
+      function openLeaderboardModal() {
+        if (gameState === 'playing') {
+          pauseGame();
+        }
+        leaderboardOverlayEl.classList.remove('hidden');
+        fetchAndRenderLeaderboard();
+      }
+
+      function closeLeaderboardModal() {
+        leaderboardOverlayEl.classList.add('hidden');
+      }
+
+      function endGame(reasonTitle, reasonDesc) {
+        gameState = 'gameover';
+        playGameOverSound();
+        triggerBoardShake();
+
+        if (score > bestScore) {
+          bestScore = score;
+          saveBestScore(bestScore);
+        }
+
+        const nowMs = Date.now();
+        const totalSeconds = Math.max(0, Math.round(activeElapsedMs / 1000));
+        const timeFormatted = formatDurationMMSS(activeElapsedMs);
+
+        saveLocalLeaderboardEntry(
+          currentPlayerName || '未命名玩家',
+          score,
+          totalSeconds,
+          timeFormatted
+        );
+
+        submitScoreSilently({
+          action: 'append',
+          recordId: `${nowMs}-${Math.random().toString(36).slice(2, 8)}`,
+          playerName: currentPlayerName || '未命名玩家',
+          score,
+          totalSeconds,
+          timeFormatted,
+          wordsText: chainHistory.join(' → '),
+          playedAt: formatDateTime(new Date())
+        });
+
+        updateHUD();
+
+        gameOverReasonBadgeEl.textContent = reasonTitle;
+        gameOverTitleEl.textContent = chainHistory.length >= 10 ? '接龍大師！' : '挑戰結束！';
+        gameOverReasonTextEl.textContent = reasonDesc;
+        savedPlayerNameEl.textContent = currentPlayerName || '未命名玩家';
+        finalScoreEl.textContent = String(score);
+        finalTimeEl.textContent = timeFormatted;
+        finalChainCountEl.textContent = String(Math.max(0, chainHistory.length - 1));
+        finalMaxComboEl.textContent = String(maxCombo);
+
+        finalChainListEl.innerHTML = '';
+        chainHistory.forEach((word, idx) => {
+          if (idx > 0) {
+            const sep = document.createElement('span');
+            sep.style.color = '#64748b';
+            sep.textContent = '→';
+            finalChainListEl.appendChild(sep);
+          }
+          const tag = document.createElement('span');
+          tag.textContent = word;
+          tag.style.fontWeight = idx === chainHistory.length - 1 ? '800' : '500';
+          tag.style.color = idx === chainHistory.length - 1 ? '#fbbf24' : '#e2e8f0';
+          finalChainListEl.appendChild(tag);
+        });
+
+        gameOverOverlayEl.classList.remove('hidden');
+      }
+
+      function stepGame() {
+        if (directionQueue.length > 0) {
+          direction = directionQueue.shift();
+        }
+
+        const head = snake[0];
+        const nextHead = {
+          x: head.x + direction.x,
+          y: head.y + direction.y
+        };
+
+        if (nextHead.x < 0 || nextHead.x >= COLS || nextHead.y < 0 || nextHead.y >= ROWS) {
+          endGame('撞牆出局', '貪吃蛇撞到邊界了！小心控制轉彎時機。');
+          return;
+        }
+
+        const bodyCheckLimit = pendingGrowth > 0 ? snake.length : snake.length - 1;
+        for (let i = 0; i < bodyCheckLimit; i++) {
+          if (snake[i].x === nextHead.x && snake[i].y === nextHead.y) {
+            endGame('咬到自己', '貪吃蛇撞到自己的身體了！');
+            return;
+          }
+        }
+
+        snake.unshift(nextHead);
+        if (pendingGrowth > 0) {
+          pendingGrowth -= 1;
+        } else {
+          snake.pop();
+        }
+
+        const hitIndex = boardWords.findIndex(
+          (w) => nextHead.y === w.gy && (nextHead.x === w.gx || nextHead.x === w.gx + 1)
+        );
+
+        if (hitIndex !== -1) {
+          const eaten = boardWords[hitIndex];
+          const expectedChar = currentPrompt[currentPrompt.length - 1];
+
+          if (eaten.isValid && WordChainDict.isValidChain(currentPrompt, eaten.text)) {
+            combo += 1;
+            if (combo > maxCombo) maxCombo = combo;
+
+            const gained = 100 + (combo - 1) * 25;
+            score += gained;
+            if (score > bestScore) {
+              bestScore = score;
+              saveBestScore(bestScore);
+            }
+
+            pendingGrowth += 1;
+            currentPrompt = eaten.text;
+            chainHistory.push(eaten.text);
+
+            emitParticles(eaten.gx, eaten.gy, '#34d399', 22);
+            addFloatingText(eaten.gx, eaten.gy, `+${gained}`, '#6ee7b7');
+            playSuccessSound();
+            animatePromptBump();
+
+            showToast(`接龍成功！「${eaten.text}」+${gained} 分`, 'good');
+            spawnFiveWords();
+            updateHUD();
+          } else {
+            combo = 0;
+            lives -= 1;
+
+            emitParticles(eaten.gx, eaten.gy, '#fb7185', 24);
+            addFloatingText(eaten.gx, eaten.gy, '陷阱！', '#fda4af');
+            playTrapSound();
+            triggerBoardShake();
+            updateHUD();
+
+            if (lives <= 0) {
+              endGame(
+                '誤食陷阱',
+                `吃到陷阱語詞「${eaten.text}」！題目「${currentPrompt}」應接「${expectedChar}」開頭的語詞。`
+              );
+              return;
+            }
+
+            showToast(
+              `踩到陷阱！「${eaten.text}」不是「${expectedChar}」開頭（剩 ${lives} 顆愛心）`,
+              'bad'
+            );
+            spawnFiveWords();
+          }
+        }
+      }
+
+      function drawRoundedRect(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      function render(now) {
+        ctx.fillStyle = '#0c1324';
+        ctx.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.06)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let x = 1; x < COLS; x++) {
+          const px = x * CELL_SIZE + 0.5;
+          ctx.moveTo(px, 0);
+          ctx.lineTo(px, LOGICAL_HEIGHT);
+        }
+        for (let y = 1; y < ROWS; y++) {
+          const py = y * CELL_SIZE + 0.5;
+          ctx.moveTo(0, py);
+          ctx.lineTo(LOGICAL_WIDTH, py);
+        }
+        ctx.stroke();
+
+        const pulse = Math.sin(now * 0.004) * 1.2;
+        for (const item of boardWords) {
+          if (item.spawnAnim < 1) {
+            item.spawnAnim = Math.min(1, item.spawnAnim + 0.12);
+          }
+          const scale = 0.78 + 0.22 * item.spawnAnim;
+
+          const cx = (item.gx + 1) * CELL_SIZE;
+          const cy = (item.gy + 0.5) * CELL_SIZE;
+          const boxW = (CELL_SIZE * 2 - 6) * scale;
+          const boxH = (CELL_SIZE - 6) * scale;
+          const x = cx - boxW / 2;
+          const y = cy - boxH / 2 + pulse * 0.35;
+
+          ctx.save();
+          ctx.shadowColor = 'rgba(56, 189, 248, 0.22)';
+          ctx.shadowBlur = 12;
+
+          const grad = ctx.createLinearGradient(x, y, x, y + boxH);
+          grad.addColorStop(0, '#fef3c7');
+          grad.addColorStop(1, '#fde68a');
+          ctx.fillStyle = grad;
+          drawRoundedRect(x, y, boxW, boxH, 10);
+          ctx.fill();
+
+          ctx.shadowBlur = 0;
+          ctx.strokeStyle = 'rgba(245, 158, 11, 0.85)';
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+
+          ctx.fillStyle = '#1e293b';
+          ctx.font = '800 19px "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(item.text, cx, cy + 1 + pulse * 0.35);
+          ctx.restore();
+        }
+
+        for (let i = snake.length - 1; i >= 0; i--) {
+          const seg = snake[i];
+          const isHead = i === 0;
+          const pad = isHead ? 2.5 : 4;
+          const x = seg.x * CELL_SIZE + pad;
+          const y = seg.y * CELL_SIZE + pad;
+          const size = CELL_SIZE - pad * 2;
+
+          ctx.save();
+          if (isHead) {
+            ctx.shadowColor = 'rgba(16, 185, 129, 0.55)';
+            ctx.shadowBlur = 14;
+            ctx.fillStyle = '#34d399';
+          } else {
+            const ratio = Math.min(1, i / Math.max(6, snake.length));
+            const g = Math.round(185 - ratio * 55);
+            const b = Math.round(129 - ratio * 35);
+            ctx.fillStyle = `rgb(16, ${g}, ${b})`;
+          }
+
+          drawRoundedRect(x, y, size, size, isHead ? 11 : 9);
+          ctx.fill();
+          ctx.restore();
+
+          if (isHead) {
+            const centerX = seg.x * CELL_SIZE + CELL_SIZE / 2;
+            const centerY = seg.y * CELL_SIZE + CELL_SIZE / 2;
+            const eyeOffsetForward = 7;
+            const eyeOffsetSide = 6.5;
+
+            const eye1 = {
+              x: centerX + direction.x * eyeOffsetForward - direction.y * eyeOffsetSide,
+              y: centerY + direction.y * eyeOffsetForward + direction.x * eyeOffsetSide
+            };
+            const eye2 = {
+              x: centerX + direction.x * eyeOffsetForward + direction.y * eyeOffsetSide,
+              y: centerY + direction.y * eyeOffsetForward - direction.x * eyeOffsetSide
+            };
+
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(eye1.x, eye1.y, 4.2, 0, Math.PI * 2);
+            ctx.arc(eye2.x, eye2.y, 4.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.arc(eye1.x + direction.x * 1.4, eye1.y + direction.y * 1.4, 2.1, 0, Math.PI * 2);
+            ctx.arc(eye2.x + direction.x * 1.4, eye2.y + direction.y * 1.4, 2.1, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vx *= 0.96;
+          p.vy *= 0.96;
+          p.alpha -= 0.03;
+
+          if (p.alpha <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+
+          ctx.save();
+          ctx.globalAlpha = p.alpha;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        for (let i = floatingTexts.length - 1; i >= 0; i--) {
+          const ft = floatingTexts[i];
+          ft.y += ft.vy;
+          ft.alpha -= 0.024;
+
+          if (ft.alpha <= 0) {
+            floatingTexts.splice(i, 1);
+            continue;
+          }
+
+          ctx.save();
+          ctx.globalAlpha = ft.alpha;
+          ctx.font = '900 18px "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = ft.color;
+          ctx.strokeStyle = 'rgba(15, 23, 42, 0.85)';
+          ctx.lineWidth = 4;
+          ctx.strokeText(ft.text, ft.x, ft.y);
+          ctx.fillText(ft.text, ft.x, ft.y);
+          ctx.restore();
+        }
+      }
+
+      function gameLoop(now) {
+        if (gameState === 'playing') {
+          const dt = Math.min(100, now - lastTickTime);
+          lastTickTime = now;
+
+          activeElapsedMs += dt;
+          updateTimeHUD(false);
+
+          tickAccumulator += dt;
+          const tickMs = SPEED_MAP[selectedSpeed] || 285;
+          while (tickAccumulator >= tickMs && gameState === 'playing') {
+            tickAccumulator -= tickMs;
+            stepGame();
+          }
+        } else {
+          lastTickTime = now;
+        }
+
+        render(now);
+        requestAnimationFrame(gameLoop);
+      }
+
+      function enqueueDirection(dirName) {
+        if (gameState !== 'playing') return;
+
+        const map = {
+          UP: { x: 0, y: -1 },
+          DOWN: { x: 0, y: 1 },
+          LEFT: { x: -1, y: 0 },
+          RIGHT: { x: 1, y: 0 }
+        };
+        const nextDir = map[dirName];
+        if (!nextDir) return;
+
+        const lastDir =
+          directionQueue.length > 0
+            ? directionQueue[directionQueue.length - 1]
+            : direction;
+
+        if (nextDir.x === lastDir.x && nextDir.y === lastDir.y) return;
+        if (nextDir.x === -lastDir.x && nextDir.y === -lastDir.y) return;
+
+        if (directionQueue.length < 2) {
+          directionQueue.push(nextDir);
+        }
+      }
+
+      window.addEventListener('keydown', (e) => {
+        const activeTag = document.activeElement ? document.activeElement.tagName : '';
+        const isTypingInInput = activeTag === 'INPUT' || activeTag === 'TEXTAREA';
+
+        if (isTypingInInput) {
+          if (e.key === 'Enter' && document.activeElement === playerNameInput) {
+            e.preventDefault();
+            startNewGame(false);
+          }
+          return;
+        }
+
+        const key = e.key;
+        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(key)) {
+          e.preventDefault();
+        }
+
+        if (!leaderboardOverlayEl.classList.contains('hidden')) {
+          if (key === 'Escape') {
+            closeLeaderboardModal();
+          }
+          return;
+        }
+
+        if (key === 'Enter') {
+          if (gameState === 'idle') {
+            startNewGame(false);
+          } else if (gameState === 'gameover') {
+            startNewGame(true);
+          } else if (gameState === 'paused') {
+            resumeGame();
+          }
+          return;
+        }
+
+        if (key === ' ' || key === 'p' || key === 'P') {
+          if (gameState === 'idle') {
+            startNewGame(false);
+          } else if (gameState === 'playing') {
+            pauseGame();
+          } else if (gameState === 'paused') {
+            resumeGame();
+          }
+          return;
+        }
+
+        switch (key) {
+          case 'ArrowUp':
+          case 'w':
+          case 'W':
+            enqueueDirection('UP');
+            break;
+          case 'ArrowDown':
+          case 's':
+          case 'S':
+            enqueueDirection('DOWN');
+            break;
+          case 'ArrowLeft':
+          case 'a':
+          case 'A':
+            enqueueDirection('LEFT');
+            break;
+          case 'ArrowRight':
+          case 'd':
+          case 'D':
+            enqueueDirection('RIGHT');
+            break;
+        }
+      });
+
+      let touchStartX = null;
+      let touchStartY = null;
+
+      canvasFrame.addEventListener(
+        'touchstart',
+        (e) => {
+          if (e.touches.length !== 1) return;
+          touchStartX = e.touches[0].clientX;
+          touchStartY = e.touches[0].clientY;
+        },
+        { passive: true }
+      );
+
+      canvasFrame.addEventListener(
+        'touchmove',
+        (e) => {
+          if (gameState !== 'playing') return;
+          if (touchStartX === null || touchStartY === null || e.touches.length !== 1) return;
+          const touch = e.touches[0];
+          const dx = touch.clientX - touchStartX;
+          const dy = touch.clientY - touchStartY;
+
+          if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+          if (Math.abs(dx) > Math.abs(dy)) {
+            enqueueDirection(dx > 0 ? 'RIGHT' : 'LEFT');
+          } else {
+            enqueueDirection(dy > 0 ? 'DOWN' : 'UP');
+          }
+          touchStartX = touch.clientX;
+          touchStartY = touch.clientY;
+        },
+        { passive: true }
+      );
+
+      canvasFrame.addEventListener(
+        'touchend',
+        () => {
+          touchStartX = null;
+          touchStartY = null;
+        },
+        { passive: true }
+      );
+
+      document.querySelectorAll('.dpad-btn').forEach((btn) => {
+        btn.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          enqueueDirection(btn.dataset.dir);
+        });
+      });
+
+      playerNameInput.addEventListener('input', () => {
+        if (playerNameInput.value.trim()) {
+          playerNameInput.classList.remove('invalid');
+          nameErrorText.classList.add('hidden');
+        }
+      });
+
+      clearNameBtn.addEventListener('click', () => {
+        playerNameInput.value = '';
+        playerNameInput.focus();
+      });
+
+      document.querySelectorAll('#speedSelector .seg-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document
+            .querySelectorAll('#speedSelector .seg-btn')
+            .forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          selectedSpeed = btn.dataset.speed;
+        });
+      });
+
+      document.querySelectorAll('#modeSelector .seg-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document
+            .querySelectorAll('#modeSelector .seg-btn')
+            .forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          selectedMode = btn.dataset.mode;
+        });
+      });
+
+      dpadToggleBtn.addEventListener('click', () => {
+        dpadVisible = !dpadVisible;
+        applyDpadVisibility();
+        showToast(dpadVisible ? '已開啟螢幕方向鍵' : '已隱藏螢幕方向鍵', 'good');
+      });
+
+      soundToggleBtn.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        soundToggleBtn.textContent = soundEnabled ? '🔊' : '🔇';
+        soundToggleBtn.title = soundEnabled ? '關閉音效' : '開啟音效';
+      });
+
+      pauseBtn.addEventListener('click', () => {
+        if (gameState === 'playing') {
+          pauseGame();
+        } else if (gameState === 'paused') {
+          resumeGame();
+        }
+      });
+
+      startBtn.addEventListener('click', () => startNewGame(false));
+      resumeBtn.addEventListener('click', resumeGame);
+      restartFromPauseBtn.addEventListener('click', () => startNewGame(true));
+      restartBtn.addEventListener('click', () => startNewGame(true));
+
+      leaderboardBtn.addEventListener('click', openLeaderboardModal);
+      startLeaderboardBtn.addEventListener('click', openLeaderboardModal);
+      overLeaderboardBtn.addEventListener('click', openLeaderboardModal);
+      closeLeaderboardBtn.addEventListener('click', closeLeaderboardModal);
+      refreshLeaderboardBtn.addEventListener('click', fetchAndRenderLeaderboard);
+      leaderboardOverlayEl.addEventListener('click', (e) => {
+        if (e.target === leaderboardOverlayEl) {
+          closeLeaderboardModal();
+        }
+      });
+
+      switchPlayerBtn.addEventListener('click', () => {
+        gameState = 'idle';
+        currentPlayerName = '';
+        playerNameInput.value = '';
+        updateHUD();
+        gameOverOverlayEl.classList.add('hidden');
+        startOverlayEl.classList.remove('hidden');
+        playerNameInput.focus();
+      });
+
+      window.addEventListener('resize', setupCanvasResolution);
+
+      function initIdleBoard() {
+        initSheetEndpoint();
+        flushPendingQueue();
+        setupCanvasResolution();
+        applyDpadVisibility();
+        snake = [
+          { x: 6, y: 7 },
+          { x: 5, y: 7 },
+          { x: 4, y: 7 }
+        ];
+        currentPrompt = WordChainDict.getInitialPromptWord();
+        chainHistory = [currentPrompt];
+        maxLives = MODE_LIVES[selectedMode] || 3;
+        lives = maxLives;
+        activeElapsedMs = 0;
+        spawnFiveWords();
+        updateHUD();
+        lastTickTime = performance.now();
+        requestAnimationFrame(gameLoop);
+      }
+
+      initIdleBoard();
+    })();
+  </script>
+</body>
+</html>
